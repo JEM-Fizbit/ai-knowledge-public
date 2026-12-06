@@ -7,7 +7,7 @@
 **Applies to:** Claude Code (desktop sessions, subagents), Codex, or any agent surface that can
 start and message other sessions; any task too big or too parallel for one session
 **Last Updated:** 2026-12-06
-**Version:** 2.3
+**Version:** 2.4
 
 ---
 
@@ -120,6 +120,14 @@ tends to return it confirmed.
 ## Implementation
 
 ### Starting
+
+**When a project adopts this as its way of working** (not for a one-off orchestrated task), write its
+`docs/ORCHESTRATOR.md` and, in the same commit, put the short rules in its own contract: one parent,
+named by the marker, and only it acts; the human calls the switch and the parent suggests it; child
+sessions by default, one task each; links to the settings and this protocol. The contract is `AGENTS.md`
+where `CLAUDE.md` only points to it, otherwise `CLAUDE.md`. Reconcile rules already there rather than
+adding a second copy, and ask the human where one conflicts with a rule they set. The
+`orchestrator-handover` skill's settings template has the text for both.
 
 1. Split the plan into units. A unit qualifies for its own child when it ends in something of its
    own (a commit, a branch, a finding) and does not need another unit's result.
@@ -378,6 +386,7 @@ Codex parent:
 
 | Version | Date | Changes |
 |---|---|---|
+| 2.4 | 2026-12-06 | Starting: a project that adopts orchestration gets the short rules in its own contract, in the same commit as its `docs/ORCHESTRATOR.md`. |
 | 2.3 | 2026-12-06 | The switch of parent is called by the human and suggested by the parent; the old parent starts the new one, in the human's turn, and passes control through the marker (ready, pass, confirm). Replaces 2.1's scheduled start and its five-step switchover; the steps now live in the `orchestrator-handover` skill. Child sessions are the default for delegated work; a subagent needs a compelling reason and stays contained. Naming rule and `docs/ORCHESTRATOR.md` settings file. Restores the Cross-vendor children section, which 2.1 dropped by accident. |
 | 2.2 | 2026-12-02 | Rule 9: the decision pack takes the decision shape set in the human's always-loaded instructions, where one exists, instead of a format of its own. |
 | 2.1 | 2026-11-25 | The daily handover is started by a scheduled task, not by the old parent: the new parent claims a marker, and the old parent retires itself when the marker is no longer its own. A timer-woken parent may not be allowed to start a session unattended. Mapping row updated. |
