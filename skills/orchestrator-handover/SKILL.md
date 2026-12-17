@@ -1,16 +1,18 @@
 ---
 name: orchestrator-handover
-description: "Switch a project's orchestrator (parent) session for a fresh one: save what only the old session knows, start and name the successor, pass control so exactly one is ever in charge, move the child sessions across, then retire and archive the old one. Use in an orchestrator session when the user wants a new one in any words: time for a fresh parent, hand over, rotate or refresh the orchestrator, you're getting tired, start tomorrow's, let's swap you out. Judge the intent, not the wording. Use when a brief says you are the successor, or when the user asks a new session to take over from an orchestrator that died. Also use when you are an orchestrator and notice context rot or have run longer than a working day: suggest a switch, never start one unasked. Not for closing an ordinary session or saving progress (wrap-up), a status read (catch-up), moving one task to its own session, or talking about how handovers work."
-version: 1.1.2
+description: "Switch a project's orchestrator (parent) session for a fresh one: save what only the old session knows, start and name the successor, pass control so exactly one is ever in charge, move the child sessions across, then retire and archive the old one. Works in the Claude desktop app and in Codex. Use in an orchestrator session when the user wants a new one in any words: time for a fresh parent, hand over, rotate or refresh the orchestrator, you're getting tired, start tomorrow's, let's swap you out. Judge the intent, not the wording. Use when a brief says you are the successor, or when the user asks a new session to take over from an orchestrator that died. Also use when you are an orchestrator and notice context rot or have run longer than a working day: suggest a switch, never start one unasked. Not for closing an ordinary session or saving progress (wrap-up), a status read (catch-up), moving one task to its own session, or talking about how handovers work."
+version: 1.2.0
 metadata:
-  version: "1.1.2"
+  version: "1.2.0"
 ---
 
 # Orchestrator handover
 
-> **Skill version:** v1.1.2 — the successor runs on the settings' model, not the old session's
+> **Skill version:** v1.2.0 — adds the Codex path
 
 Replaces the session that runs a project's child sessions. The rules of orchestration are in `ORCHESTRATED_SESSIONS.md` (the project's `docs/protocols/` copy, else the public one at [`ORCHESTRATED_SESSIONS.md`](https://github.com/JEM-Fizbit/ai-knowledge-public/blob/main/protocols/ORCHESTRATED_SESSIONS.md)); this skill is only the switch.
+
+**The steps below are written for the Claude desktop app's Code tab.** In Codex the steps and the marker are the same and only the session moves differ: read [In Codex](#in-codex) alongside them. The successor runs in the same tool as the old orchestrator.
 
 **One file decides who is in charge: the marker.** Whoever it names acts. Anyone else starts nothing, lands nothing and writes no shared record. Change it only with `scripts/marker.py` in this skill's folder, which refuses a step taken out of order. `M` below means `python3 <this skill's folder>/scripts/marker.py <marker path>`; `M --help` lists the commands.
 
@@ -50,6 +52,7 @@ Suggest once per sign, and note it in the savepoint so that a compaction does no
 
 1. **Look.** Run `M status`: you must be the holder (if there is no marker yet, `M claim`). List everything you own:
    - *Children:* `list_sessions` with `limit` 100, **not** `linked: true`, which misses some. Yours are those whose `startedBy` or `nestedUnder` is you, plus any named in the savepoint. For each, run `git status --short` and `git log origin/main..HEAD --oneline` in its folder.
+   - *Children from the other vendor:* a `codex exec` or `claude -p` process is not a session and is missing from `list_sessions`. List each one's worktree, process id, output file and brief from the savepoint and `git worktree list`.
    - *Subagents and background jobs* running inside you. They cannot move.
    - *Your own uncommitted files* and messages you have not acted on.
 2. **Save.** Update the savepoint's top section in place, then commit and push it by the project's rules. It needs:
@@ -109,6 +112,34 @@ Every wake-up from then on, or every turn if you run no loop, starts with `M sta
 ## Recover
 
 When there is no old orchestrator to hand over, and the user has asked you to take over: read the marker and look at the session it names. If that session is alive, the normal switch applies; ask the user to make the request there. If it is dead, archived or stuck, stop its turn if one is running, then `M claim --me … --session … --replace "<dead label>"` and follow New orchestrator from step 3. Rebuild the child list from `list_sessions` and git, and tell the user what the savepoint was missing.
+
+## In Codex
+
+Codex has no tool that starts, messages or archives a session from inside another, so the old orchestrator drives the successor through the Codex CLI one turn at a time, and the user opens the successor at the end. The marker commands are unchanged. The `codex` commands below write outside the workspace, so they run outside the sandbox: ask for approval in the usual way. A Codex session cannot be given a name from the CLI, so the label lives in the marker and the savepoint and the session is addressed by its id. A session's own id is `$CODEX_THREAD_ID`. The skill must be installed for Codex too (in `~/.codex/skills/`), or the successor cannot follow it.
+
+**Old orchestrator**, in place of these steps:
+
+- **Step 1, children.** Codex children are `codex exec` processes in their own worktrees, not sessions. For each, record its worktree, process id (`pgrep -fl "codex exec"`), output file and brief in the savepoint. Nothing needs moving: the successor picks them up from there.
+- **Step 4, start.** Add to the brief: "You were started by codex exec. Do New orchestrator steps 1 and 2, put your questions in your final message, then end your turn." Use your id for the old session's id. Then run, and wait for it to finish:
+
+  ```bash
+  codex exec -C <checkout> -s workspace-write -m <model> -c model_reasoning_effort=<effort> --json -o <checkout>/runs/successor-ready.md "<brief>" > <checkout>/runs/successor.jsonl
+  ```
+
+  The successor's id is the `thread_id` on the first `thread.started` line of `successor.jsonl`. Read its final message in `successor-ready.md` and answer any question by running `codex exec resume <successor id> "<answer>"`. Then `M status` must show it ready; if it does not, treat it as a timed-out wait (step 6, with no session to stop).
+- **Step 5, pass.** Run `M pass --me … --next …`, then run, and wait for it to finish: `codex exec resume <successor id> "You hold the marker. Do New orchestrator step 3, then end your turn."` `M status` must now show `confirmed_at`. If it does not, `M takeback` and go to step 6.
+- **Step 7, retire.** Mark your goal complete if you set one. Tell the user, in two or three lines: what moved, anything unfinished, and how to open the successor: `codex resume <successor id>` in a terminal, or pick it in the Codex app, where they can also rename it to the label. Do not archive yourself while your turn is running; the successor does that.
+
+**New orchestrator**, in place of these steps:
+
+- **Step 1, read.** As written, but your questions go in your final message, which the old orchestrator reads. Compare your model with the settings where Codex shows it, and report a mismatch.
+- **Step 2, ready.** `M ready --me "<your label>" --session "$CODEX_THREAD_ID"`, then end your turn.
+- **Step 3, take over.** Check `M status` names you. For each child in the savepoint, check its process and its output file; a finished child's output is yours to review now. If the settings give a loop prompt, set it as your goal with Codex's goal tool; if that tool is not available in this turn, note in the savepoint that the goal starts on the user's first turn. Then `M confirm --me "<your label>"` and end your turn.
+- **Step 5, tidy.** On your first turn with the user, set the goal if it is still pending, put your label and the date at the top of the savepoint, and run `codex archive <old id>`. If that is refused, name the old session to the user once.
+
+**Recover** in Codex: find the dead orchestrator with `codex resume --all`, rebuild the child list from `pgrep -fl "codex exec"`, `git worktree list` and the savepoint, then claim with `--session "$CODEX_THREAD_ID"`.
+
+**Done means** in Codex: as below, except that the label is in the marker and the savepoint rather than the session title, and the archive happens on the successor's first turn with the user.
 
 ## Guard
 

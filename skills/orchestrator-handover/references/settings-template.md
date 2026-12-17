@@ -15,12 +15,13 @@ Read by the `orchestrator-handover` skill and by every new orchestrator. Facts o
 | Checkout | <absolute path of the main checkout> |
 | Marker | <absolute path, in a gitignored folder of the main checkout, e.g. …/runs/orchestrator.json> |
 | Savepoint | <file, and which section is the top pickup> |
+| Runs in | <Claude desktop app (Code tab), or Codex> |
 | Model and effort | <e.g. Opus 5.5, high. One model, no "if unavailable" fallback> |
 | Suggest a switch after | 24 hours |
 
 ## Loop prompt
 
-<"none" if the orchestrator runs no loop, otherwise:>
+<"none" if the orchestrator runs no loop, otherwise the text below. In Codex it is the orchestrator's goal rather than a `/loop` prompt.>
 
 ```text
 First run the orchestrator-handover skill's marker status on <marker>; if it does not name you, stand down as that skill says. <What this orchestrator does on each wake-up.>
