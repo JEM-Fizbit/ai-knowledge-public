@@ -142,6 +142,14 @@ def main() -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path.with_name(path.name + ".lock"), "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        if path.with_name("companion-audit.json").exists():
+            # Acquire no second lock. Serialize both role changes with this one.
+            sys.dont_write_bytecode = True
+            from companion import parent_switch
+            try:
+                parent_switch(path, getattr(a, "session", None))
+            except (ValueError, KeyError, IndexError, TypeError, AttributeError, OSError) as error:
+                refuse(f"Companion check failed: {error}")
         new = change(read(path), a)
         write(path, new)
     print(json.dumps({"ok": True, "marker": new}))

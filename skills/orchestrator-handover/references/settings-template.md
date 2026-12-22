@@ -11,13 +11,17 @@ Read by the `orchestrator-handover` skill and by every new orchestrator. Facts o
 
 | Setting | Value |
 |---|---|
-| Project name (used in the session title) | <e.g. Darkhold> |
+| Project name (used in the session title) | <e.g. Website> |
 | Checkout | <absolute path of the main checkout> |
 | Marker | <absolute path, in a gitignored folder of the main checkout, e.g. …/runs/orchestrator.json> |
 | Savepoint | <file, and which section is the top pickup> |
 | Runs in | <Claude desktop app (Code tab), or Codex> |
 | Model and effort | <e.g. Opus 5.5, high. One model, no "if unavailable" fallback> |
 | Suggest a switch after | 24 hours |
+
+## Optional companion auditor
+
+Omit this section unless the owner adopts [paired review](https://github.com/JEM-Fizbit/ai-knowledge-public/blob/main/protocols/COMPANION_AUDITOR.md). Use [companion operations](https://github.com/JEM-Fizbit/ai-knowledge-public/blob/main/skills/orchestrator-handover/references/companion.md) for the startup block, scope, identity settings and private receipt location. Preserve any stronger local protocol. The auditor remains separate from all delivery children.
 
 ## Loop prompt
 
