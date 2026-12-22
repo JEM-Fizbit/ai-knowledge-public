@@ -6,8 +6,8 @@
 
 **Applies to:** Claude Code (desktop sessions, subagents), Codex, or any agent surface that can
 start and message other sessions; any task too big or too parallel for one session
-**Last Updated:** 2026-12-06
-**Version:** 2.4
+**Last Updated:** 2026-12-19
+**Version:** 2.5
 
 ---
 
@@ -139,6 +139,10 @@ adding a second copy, and ask the human where one conflicts with a rule they set
    otherwise a worktree.
 4. Write the brief. Name the child after its unit so the human can find it.
 
+### Optional companion auditor
+
+For sustained independent challenge of the parent’s own decisions, a project can adopt the [Companion Auditor protocol](COMPANION_AUDITOR.md). The `orchestrator-handover` skill handles appointment and separate rotation. Record the pairing in the startup contract. Keep this role outside the delivery child list, branch cleanup, automatic retirement and ordinary child routing. The parent relays material dissent to the owner intact. Carry the auditor and open findings across parent handover. Rule 7 still applies to projects without a standing auditor.
+
 ### Running
 
 - Do your own unit while children run; don't poll. Queue long waits detached and take the next item.
@@ -183,7 +187,7 @@ and recommending a fresh parent, once per sign. Signs:
 - A natural boundary: the approved batch is finished, or the next work is unrelated to what it holds.
 - The model or harness under it changed.
 
-**The switch.** In Claude Code the `orchestrator-handover` skill carries it out; it holds the steps. On any surface
+**The switch.** In Claude Code and Codex the `orchestrator-handover` skill carries it out; it holds the steps. On any surface
 the switch keeps these properties:
 1. **One marker file names who is in charge.** It sits in the repo's ignored state and only its holder acts. Every
    parent checks it first on every wake-up.
@@ -386,6 +390,7 @@ Codex parent:
 
 | Version | Date | Changes |
 |---|---|---|
+| 2.5 | 2026-12-19 | Added the optional standing audit role and its exception to child retirement. |
 | 2.4 | 2026-12-06 | Starting: a project that adopts orchestration gets the short rules in its own contract, in the same commit as its `docs/ORCHESTRATOR.md`. |
 | 2.3 | 2026-12-06 | The switch of parent is called by the human and suggested by the parent; the old parent starts the new one, in the human's turn, and passes control through the marker (ready, pass, confirm). Replaces 2.1's scheduled start and its five-step switchover; the steps now live in the `orchestrator-handover` skill. Child sessions are the default for delegated work; a subagent needs a compelling reason and stays contained. Naming rule and `docs/ORCHESTRATOR.md` settings file. Restores the Cross-vendor children section, which 2.1 dropped by accident. |
 | 2.2 | 2026-12-02 | Rule 9: the decision pack takes the decision shape set in the human's always-loaded instructions, where one exists, instead of a format of its own. |
