@@ -668,10 +668,10 @@ These companion protocols deepen specific parts of a review when available. The 
 |---------|------|---------|
 | 1.2 | 2026-07-13 | Claude-skill portability hardening: added repository/mounted-folder/archive/attachment/connector evidence modes; explicit `N/A` and artifact-identity fallbacks when Git metadata is unavailable; Phase 0 confirmation/waiver and report-target records; non-repository delivery modes; user-visible instruction-source limits; optional companion-protocol handling; and one consistent verdict taxonomy. |
 | 1.1 | 2026-07-13 | SOTA research hardening: point-in-time baseline, instruction-chain and hostile-evidence handling, architecture-driving quality scenarios, reproducible coverage, concern-specific architecture views, claim-fit evidence, validation/falsification and confidence ladders, calibrated severity/priority, runtime triangulation, stronger AI-agent delegation/context safeguards, production-readiness and threat/supply-chain checks, anchored scorecard, explicit completion states/gates, and research-grounded protocol hygiene. |
-| 1.0 | 2026-07-13 | Initial protocol extracted from the Fizbit-dm and Darkhold deep-review briefs. Establishes the one-off due-diligence boundary, Phase 0 correction gate, evidence hierarchy, baseline and conditional lenses, adversarial pre-mortem, future-state and migration-cost review, bounded report contract, thin project-brief template, and anti-patterns. |
+| 1.0 | 2026-07-13 | Initial protocol extracted from two project deep-review briefs. Establishes the one-off due-diligence boundary, Phase 0 correction gate, evidence hierarchy, baseline and conditional lenses, adversarial pre-mortem, future-state and migration-cost review, bounded report contract, thin project-brief template, and anti-patterns. |
 
 ---
 
 **Protocol Version:** 1.2
 **Last Updated:** 2026-07-13
-**Original Sources:** Fizbit-dm mid-project foundations review brief and Darkhold principal-engineer architecture review brief, generalized 2026-07-13.
+**Original Sources:** A mid-project foundations review brief and a principal-engineer architecture review brief, generalized 2026-07-13.
